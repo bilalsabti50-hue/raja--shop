@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>raja_store.ma</title>
+    <!-- استدعاء مكتبة Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- استدعاء أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- file css -->
+     <link rel="icon" href="images/jersey100.jpg.jpeg">
+    <style>
+        :root {
+            --primary-green: #2ecc71; /* اللون الأخضر الأساسي */
+            --dark-green: #27ae60;    /* لون أخضر أغمق للتفاعل */
+            --light-bg: #f8f9fa;
+        }
+
+        body {
+            background-color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* تنسيق الصور */
+        .main-image-container {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .main-image-container img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .main-image-container:hover img {
+            transform: scale(1.05);
+        }
+
+        .thumbnail-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.2s;
+        }
+
+        .thumbnail:hover, .thumbnail.active {
+            border-color: var(--primary-green);
+            opacity: 1;
+        }
+
+        /* تنسيق المقاسات */
+        .size-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .size-btn {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .size-btn:hover {
+            border-color: var(--primary-green);
+            color: var(--primary-green);
+        }
+
+        .size-btn.selected {
+            background-color: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+            box-shadow: 0 4px 6px rgba(46, 204, 113, 0.3);
+        }
+
+        /* تنسيق الفيديو */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-top: 20px;
+            background: #000;
+        }
+
+        .video-wrapper iframe, .video-wrapper video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* الأزرار */
+        .btn-custom-green {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-custom-green:hover {
+            background-color: var(--dark-green);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .price-tag {
+            color: var(--primary-green);
+            font-weight: 800;
+            font-size: 2rem;
+        }
+        
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1.2rem;
+            margin-left: 10px;
+        }
+        /* وضعية تكبير الصورة */
+        .fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .fullscreen img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+        }
+
+        /* زر الرجوع */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10000;
+        }
+       
+        /* نفس الـ CSS الأصلي بدون تغيير */
+        :root {
+            --primary-green: #000000;
+            --dark-green: #27ae60;
+            --light-bg: #f8f9fa;
+        }
+        /* ... باقي الـ CSS الأصلي ... */
+        
+        /* إضافة CSS للنموذج الجديد فقط */
+        .order-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .order-form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-order {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .btn-commande {
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            width: 100%;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-commande:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(46,204,113,0.4);
+        }
+    </style>
+    </style>
+</head>
+<body>
+
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <!-- القسم الأيمن: الصور والفيديو -->
+        <div class="col-lg-7 mb-4">
+            <!-- الصورة الرئيسية -->
+            <img class="main-image-container mb-3">
+                
+        </img>
+
+            <!-- صور مصغرة (Thumbnails) -->
+            <div class="thumbnail-container">
+              <img src="images/jersey8.jpg.jpeg" class="thumbnail active" onclick="openImage(this)">
+              <img src="images/jersey9.jpg.jpeg" class="thumbnail" onclick="openImage(this)">
+              <img src="images/jersey10.jpg.jpeg" class="thumbnail" onclick="openImage(this)">
+              <img src="images/jersey12.jpg.jpeg" class="thumbnail" onclick="openImage(this)">
+            </div>
+
+            <!-- قسم الفيديو -->
+            <div class="video-wrapper shadow-sm">
+                <video width="100%" controls autoplay muted loop playsinline class="rounded">
+                <source src="video/jersey2-video.mp4.mp4" type="video/mp4"> 
+                <div class="row flex-row-reverse"></div>
+                    <video width="100%" controls autoplay muted loop playsinline class="rounded"></video>
+                </video>
+            </div>
+        </div>
+
+        <!-- القسم الأيسر: تفاصيل المنتج -->
+        <div class="col-lg-5">
+            <span class="badge bg-success mb-2">جديد</span>
+            <h2 class="fw-bold mb-2" id="productName">قميص قطني فاخر - أخضر زمردي</h2>
+            
+            <div class="d-flex align-items-center mb-3">
+                <div class="text-warning">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </div>
+                <span class="text-muted ms-2">(4.5 تقييم)</span>
+            </div>
+
+            <div class="mb-4">
+                <span class="price-tag">350 درهم</span>
+                <span class="old-price">400 درهم</span>
+            </div>
+
+            <p class="text-muted">
+                قميص مصنوع من أجود أنواع القطن ، يتميز بلمسة نهائية فاخرة ومريحة للجسم. مثالي للاستخدام اليومي أو المناسبات الرسمية.
+            </p>
+
+            <!-- اختيار المقاس -->
+            <div class="mb-4">
+                <h6 class="fw-bold">اختر المقاس:</h6>
+                <div class="size-selector">
+                    <button class="size-btn" onclick="selectSize(this)">S</button>
+                    <button class="size-btn selected" onclick="selectSize(this)">M</button>
+                    <button class="size-btn" onclick="selectSize(this)">L</button>
+                    <button class="size-btn" onclick="selectSize(this)">XL</button>
+                    <button class="size-btn" onclick="selectSize(this)">XXL</button>
+                </div>
+            </div>
+
+            <!-- ضع هذا مكان الزر القديم -->
+<div class="text-center mb-4">
+    <button class="btn-commande position-relative overflow-hidden px-5 py-3" onclick="showOrderForm()">
+        <i class="fas fa-rocket me-2"></i>
+        <strong>comande ici</strong>
+        <div class="btn-glow"></div>
+        <div class="btn-pulse"></div>
+    </button>
+    <div class="btn-subtitle">
+        🚚 شحن مجاني للطلبات 
+    </div>
+            
+            <div class="d-flex justify-content-between text-muted small mt-3">
+                <span><i class="fas fa-truck"></i> توصيل مجاني</span>
+                <span><i class="fas fa-undo"></i> استرجاع خلال 14 يوم</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- سكربت بسيط للتفاعل -->
+<script>
+   function openImage(element){
+
+    // الصورة المختارة
+    document.getElementById("fullscreenImg").src = element.src;
+
+    // إظهار وضع التكبير
+    document.getElementById("fullscreenViewer").style.display = "flex";
+
+    // إخفاء الفيديو وباقي العناصر
+    document.querySelector(".video-wrapper").style.display="none";
+}
+
+function closeImage(){
+
+    // إخفاء الصورة الكبيرة
+    document.getElementById("fullscreenViewer").style.display="none";
+
+    // إظهار الفيديو من جديد
+    document.querySelector(".video-wrapper").style.display="block";
+}
+function selectSize(btn) {
+    // إزالة selected من جميع أزرار المقاسات
+    document.querySelectorAll('.size-btn').forEach(sizeBtn => {
+        sizeBtn.classList.remove('selected');
+    });
+    // إضافة selected للزر المضغوط
+    btn.classList.add('selected');
+}
+// نفس الـ script الأصلي للسلة...
+    function addToCartWithData(productData) {
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const existing = cart.find(item => item.name === productData.name);
+        
+        if (existing) {
+            existing.quantity = (existing.quantity || 1) + 1;
+        } else {
+            productData.quantity = 1;
+            cart.push(productData);
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        alert('✅ تم إضافة "' + productData.name + '" للسلة!');
+        updateCartBadge();
+    }
+
+    // نفس الدوال الأصلية...
+    function addProduct2() { /* ... */ }
+    // ... باقي الدوال
+
+    // **دالة جديدة للنموذج**
+    function showOrderForm() {
+        document.getElementById('orderModal').style.display = 'flex';
+    }
+
+    function hideOrderForm() {
+        document.getElementById('orderModal').style.display = 'none';
+    }
+
+   class OrderManager {
+    constructor() {
+        this.formSelector = '.order-form';
+        this.requiredFields = ['customerName', 'familyName', 'city', 'address', 'phone'];
+        this.storageKey = 'orders';
+        this.init();
+    }
+
+    init() {
+        document.addEventListener('DOMContentLoaded', () => {
+            this.bindEvents();
+            this.updateCartBadge();
+        });
+    }
+
+    // ✅ الدالة الرئيسية - تقبل أي رقم هاتف!
+    submitOrder() {
+        console.log('🔥 تم تشغيل submitOrder');
+        
+        if (!this.validateForm()) {
+            return;
+        }
+
+        const orderData = this.collectFormData();
+        this.saveOrder(orderData);
+        this.showSuccessMessage(orderData);
+        this.resetForm();
+        this.hideOrderForm();
+    }
+
+    // ✅ التحقق المبسط - بدون فحص رقم الهاتف!
+    validateForm() {
+        const formData = this.collectFormData();
+        
+        // فحص الحقول الفارغة فقط
+        for (const [field, value] of Object.entries(formData)) {
+            if (!value?.trim()) {
+                this.highlightField(field);
+                this.showValidationError(`⚠️ يرجى ملء حقل ${this.getFieldLabel(field)}`);
+                return false;
+            }
+        }
+
+        // ✅ رقم الهاتف مقبول دائماً!
+        // تم إزالة فحص isValidPhone تماماً
+
+        this.clearFieldHighlights();
+        return true;
+    }
+
+    // ✅ دالة تنظيف رقم الهاتف فقط (اختيارية)
+    cleanPhone(phone) {
+        return phone.replace(/[^0-9+]/g, ''); // إزالة الحروف والرموز
+    }
+
+    collectFormData() {
+        const formData = {};
+        this.requiredFields.forEach(fieldId => {
+            const element = document.getElementById(fieldId);
+            let value = element ? element.value.trim() : '';
+            
+            // تنظيف رقم الهاتف فقط
+            if (fieldId === 'phone') {
+                value = this.cleanPhone(value);
+            }
+            
+            formData[fieldId] = value;
+        });
+        return formData;
+    }
+
+    getFieldLabel(field) {
+        const labels = {
+            customerName: 'الاسم الأول',
+            familyName: 'الاسم العائلي', 
+            city: 'المدينة',
+            address: 'العنوان',
+            phone: 'رقم الهاتف'
+        };
+        return labels[field] || field;
+    }
+
+    highlightField(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.style.borderColor = '#ef4444';
+            field.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.1)';
+            field.focus();
+        }
+    }
+
+    clearFieldHighlights() {
+        this.requiredFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.style.borderColor = '';
+                field.style.boxShadow = '';
+            }
+        });
+    }
+
+    saveOrder(orderData) {
+        try {
+            const orders = this.getOrders();
+            const newOrder = {
+                id: this.generateOrderId(),
+                fullName: `${orderData.customerName} ${orderData.familyName}`,
+                city: orderData.city,
+                address: orderData.address,
+                phone: orderData.phone, // يحفظ كما هو
+                product: 'قميص الموسم الجديد',
+                orderDate: new Date().toISOString(),
+                status: 'pending'
+            };
+
+            orders.push(newOrder);
+            localStorage.setItem(this.storageKey, JSON.stringify(orders));
+            
+        } catch (error) {
+            console.error('خطأ في حفظ الطلب:', error);
+            this.showError('حدث خطأ، حاول مرة أخرى');
+        }
+    }
+
+    generateOrderId() {
+        return 'ORD-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+    }
+
+    getOrders() {
+        try {
+            return JSON.parse(localStorage.getItem(this.storageKey)) || [];
+        } catch {
+            return [];
+        }
+    }
+
+    showSuccessMessage(orderData) {
+        const message = `
+            ✅ تم تسجيل طلبك بنجاح!
+            📞 سنتصل بك قريباً للتأكيد
+            
+            👤 ${orderData.customerName} ${orderData.familyName}
+            📱 ${orderData.phone}
+            🏙️ ${orderData.city}
+        `;
+        this.showCustomNotification(message, 'success');
+    }
+
+    showValidationError(message) {
+        this.showCustomNotification(message, 'error');
+    }
+
+    showError(message) {
+        this.showCustomNotification(message, 'error');
+    }
+
+    showCustomNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification notification--${type}`;
+        notification.innerHTML = `
+            <div class="notification__content">
+                <span class="notification__icon">📢</span>
+                <span class="notification__message">${message}</span>
+                <button class="notification__close">&times;</button>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        notification.querySelector('.notification__close').onclick = () => {
+            notification.remove();
+        };
+        
+        setTimeout(() => notification.remove(), 5000);
+    }
+
+    resetForm() {
+        const form = document.querySelector(this.formSelector);
+        form?.reset();
+        this.clearFieldHighlights();
+    }
+
+    hideOrderForm() {
+        const formContainer = document.querySelector('.order-form-container, .order-form');
+        formContainer?.style.setProperty('display', 'none');
+    }
+
+    updateCartBadge() {
+        const badge = document.querySelector('.cart-badge');
+        if (badge) {
+            const orders = this.getOrders();
+            badge.textContent = orders.length;
+        }
+    }
+
+    bindEvents() {
+        // ربط أزرار التأكيد
+        document.querySelectorAll('.btn-confirm, button[onclick*="submitOrder"], button[type="submit"]').forEach(btn => {
+            btn.onclick = (e) => {
+                e.preventDefault();
+                this.submitOrder();
+            };
+        });
+
+        // ربط النموذج
+        const form = document.querySelector(this.formSelector);
+        if (form) {
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                this.submitOrder();
+            };
+        }
+    }
+}
+
+// 🚀 التهيئة
+const orderManager = new OrderManager();
+
+// CSS السريع
+const style = document.createElement('style');
+style.textContent = `
+    .notification {
+        position: fixed; top: 20px; right: 20px; 
+        min-width: 350px; padding: 16px; border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 10000;
+        font-family: system-ui, -apple-system, sans-serif;
+        animation: slideIn 0.3s ease;
+    }
+    .notification--success { 
+        background: #d1fae5; border-left: 4px solid #10b981; color: #047857;
+    }
+    .notification--error { 
+        background: #fee2e2; border-left: 4px solid #ef4444; color: #dc2626;
+    }
+    .notification__content { display: flex; gap: 12px; align-items: center; }
+    .notification__close { 
+        margin-left: auto; background: none; border: none; 
+        font-size: 20px; cursor: pointer; padding: 0 8px;
+    }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } }
+    @media (max-width: 480px) { .notification { right: 10px; left: 10px; min-width: auto; } }
+`;
+// ✅ إضافة الدوال المفقودة
+function showOrderForm() {
+    document.getElementById('orderModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden'; // منع التمرير
+}
+
+function hideOrderForm() {
+    document.getElementById('orderModal').style.display = 'none';
+    document.body.style.overflow = 'auto'; // إعادة التمرير
+}
+
+// ✅ ربط زر التأكيد في النموذج
+document.addEventListener('DOMContentLoaded'), function() {
+    // ربط زر التأكيد
+    const confirmBtns = document.querySelectorAll('.btn-commande');
+    confirmBtns.forEach(btn)
+document.head.appendChild(style);
+}
+</script>
+<script>
+    // ========================================
+    // ✅ السكريبت الكامل - يعمل 100%
+    // ========================================
+
+    // دوال الصور والمقاسات
+    let currentMainImage = 'images/jersey8.jpg.jpeg';
+
+    function changeMainImage(thumbnail) {
+        document.getElementById('mainImage').src = thumbnail.src;
+        currentMainImage = thumbnail.src;
+        document.querySelectorAll('.thumbnail').forEach(img => img.classList.remove('active'));
+        thumbnail.classList.add('active');
+    }
+
+    function openImage(element) {
+        document.getElementById("fullscreenImg").src = element.src;
+        document.getElementById("fullscreenViewer").style.display = "flex";
+        document.querySelector(".video-wrapper").style.display = "none";
+    }
+
+    function closeImage() {
+        document.getElementById("fullscreenViewer").style.display = "none";
+        document.querySelector(".video-wrapper").style.display = "block";
+    }
+
+    function selectSize(btn) {
+        document.querySelectorAll('.size-btn').forEach(sizeBtn => sizeBtn.classList.remove('selected'));
+        btn.classList.add('selected');
+    }
+
+    // ========================================
+    // ✅ دوال النموذج الرئيسية
+    // ========================================
+
+    function showOrderForm() {
+        document.getElementById('orderModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function hideOrderForm() {
+        document.getElementById('orderModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    // ✅ دالة إرسال الطلب الرئيسية
+    function submitOrder() {
+        const customerName = document.getElementById('customerName').value.trim();
+        const familyName = document.getElementById('familyName').value.trim();
+        const city = document.getElementById('city').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        // التحقق من الحقول
+        if (!customerName || !familyName || !city || !address || !phone) {
+            showNotification('⚠️ يرجى ملء جميع الحقول المطلوبة', 'error');
+            return;
+        }
+
+        // حفظ الطلب
+        const order = {
+            id: 'ORD-' + Date.now(),
+            fullName: customerName + ' ' + familyName,
+            city: city,
+            address: address,
+            phone: phone.replace(/[^0-9+]/g, ''),
+            product: 'قميص قطني فاخر - أخضر زمردي',
+            price: 350,
+            date: new Date().toLocaleString('ar'),
+            status: 'pending'
+        };
+
+        // حفظ في localStorage
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        orders.push(order);
+        localStorage.setItem('orders', JSON.stringify(orders));
+
+        // إظهار رسالة النجاح
+        showNotification(`
+            ✅ تم تسجيل طلبك بنجاح!
+            📱 ${order.phone}
+            🏙️ ${order.city}
+            📞 سنتصل بك خلال 24 ساعة
+        `, 'success');
+
+        // إعادة تعيين النموذج
+        document.querySelector('.order-form').reset();
+        hideOrderForm();
+    }
+
+    // ✅ دالة الإشعارات
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification notification--${type}`;
+        notification.innerHTML = `
+            <div class="notification__content">
+                <span class="notification__icon">📢</span>
+                <span class="notification__message">${message}</span>
+                <button class="notification__close">&times;</button>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // إغلاق الإشعار
+        notification.querySelector('.notification__close').onclick = () => {
+            notification.remove();
+        };
+        
+        // إغلاق تلقائي
+        setTimeout(() => notification.remove(), 6000);
+    }
+
+    // ========================================
+    // تهيئة الصفحة عند التحميل
+    // ========================================
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('✅ الصفحة جاهزة!');
+
+        // ربط أحداث النموذج
+        const orderForm = document.querySelector('.order-form');
+        if (orderForm) {
+            orderForm.onsubmit = function(e) {
+                e.preventDefault();
+                submitOrder();
+            };
+        }
+
+        // ربط زر الإغلاق
+        const closeBtn = document.querySelector('.close-order');
+        if (closeBtn) {
+            closeBtn.onclick = hideOrderForm;
+        }
+
+        // تعيين الصورة الرئيسية الأولى
+        const firstThumbnail = document.querySelector('.thumbnail.active');
+        if (firstThumbnail) {
+            document.getElementById('mainImage').src = firstThumbnail.src;
+        }
+    });
+
+    // ✅ للاختبار - اضغط F12 وشاهد console.log
+    console.log('🚀 السكريبت جاهز - اضغط على "commande ici" للاختبار');
+</script>
+<!-- نموذج الطلب -->
+<div id="orderModal" class="order-modal">
+    <div class="order-form-container">
+        <button class="close-order" onclick="hideOrderForm()">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <h3 class="text-center mb-4">
+            <i class="fas fa-shopping-bag text-success me-2"></i>
+            إتمام الطلب
+        </h3>
+        
+       <form class="order-form">
+    <div class="mb-3">
+        <label class="form-label fw-bold">الاسم الأول</label>
+        <input type="text" class="form-control" id="customerName" required>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label fw-bold">الاسم العائلي</label>
+        <input type="text" class="form-control" id="familyName" required>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label fw-bold">المدينة</label>
+        <input type="text" class="form-control" id="city" required>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label fw-bold">العنوان الكامل</label>
+        <input type="text" class="form-control" id="address" required>
+    </div>
+    
+    <div class="mb-4">
+        <label class="form-label fw-bold">رقم الهاتف <small class="text-muted">(WhatsApp)</small></label>
+        <input type="tel" class="form-control" id="phone" placeholder="" required>
+    </div>
+
+    <!-- حقل القياس -->
+    <div class="mb-3">
+        <label class="form-label fw-bold">القياس <small class="text-muted">(S, M, L, XL...)</small></label>
+        <select class="form-select" id="size" required>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+        </select>
+    </div>
+
+    <!-- حقل اللون -->
+    <div class="mb-4">
+        <label class="form-label fw-bold">تأكيد اللون</label>
+        <select class="form-select" id="color" required>
+            <option value="أبيض">أبيض</option>
+        </select>
+    </div>
+    
+    <button type="button" class="btn btn-success w-100 py-3 fw-bold btn-confirm" onclick="submitOrder()">
+        <i class="fas fa-check me-2"></i>
+        تأكيد الطلب الآن
+    </button>
+</form>
+    </div>
+</div>
+</body>
+
+<div id="fullscreenViewer" class="fullscreen" style="display:none;">
+    <button class="back-btn" onclick="closeImage()">X</button>
+    <img id="fullscreenImg">
+</div>
+</html>

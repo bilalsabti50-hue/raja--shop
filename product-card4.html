@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>raja_store.ma</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- file css -->
+     <link rel="icon" href="images/jersey100.jpg.jpeg">
+<!-- نموذج الطلب -->
+<div id="orderModal" class="order-modal">
+    <div class="order-form-container">
+        <button class="close-order" onclick="hideOrderForm()">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <h3 class="text-center mb-4">
+            <i class="fas fa-shopping-bag text-success me-2"></i>
+            إتمام الطلب
+        </h3>
+        <form class="order-form">
+    <div class="mb-3">
+        <label class="form-label fw-bold">الاسم الأول</label>
+        <input type="text" class="form-control" id="customerName" required>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label fw-bold">الاسم العائلي</label>
+        <input type="text" class="form-control" id="familyName" required>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label fw-bold">المدينة</label>
+        <input type="text" class="form-control" id="city" required>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label fw-bold">العنوان الكامل</label>
+        <input type="text" class="form-control" id="address" required>
+    </div>
+    
+    <div class="mb-4">
+        <label class="form-label fw-bold">رقم الهاتف <small class="text-muted">(WhatsApp)</small></label>
+        <input type="tel" class="form-control" id="phone" placeholder="" required>
+    </div>
+
+    <!-- حقل القياس -->
+    <div class="mb-3">
+        <label class="form-label fw-bold">تأكيد المقاس <small class="text-muted">(S, M, L, XL...)</small></label>
+        <select class="form-select" id="size" required>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+            
+        </select>
+    </div>
+
+    <!-- حقل اللون -->
+    <div class="mb-4">
+        <label class="form-label fw-bold">تأكيد اللون</label>
+        <select class="form-select" id="color" required>
+            <option value="">اختر اللون</option>
+            <option value="أسود">أسود</option>
+            <option value="أبيض">أسود بالأبيض</option>
+            
+        </select>
+    </div>
+    
+    <button type="button" class="btn btn-success w-100 py-3 fw-bold btn-confirm" onclick="submitOrder()">
+        <i class="fas fa-check me-2"></i>
+        تأكيد الطلب الآن
+    </button>
+</form>
+    </div>
+</div>
+    <style>
+        :root {
+            --primary-green: #2ecc71;
+            --dark-green: #27ae60;
+            --light-bg: #f8f9fa;
+            --white-color: #ffffff;
+            --black-color: #1a1a1a;
+        }
+
+        body {
+            background-color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* الصورة الرئيسية */
+        .main-image-container {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            height: 500px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .main-image-container:hover .main-image {
+            transform: scale(1.05);
+        }
+
+        /* الصور المصغرة */
+        .thumbnail-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .thumbnail:hover, .thumbnail.active {
+            border-color: var(--primary-green);
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        /* ✅ الألوان - نصف أبيض ونصف أسود مائل */
+        .color-selector {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+            justify-content: center;
+        }
+
+        .color-btn {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #ddd;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            background: none !important;
+        }
+
+        /* ✅ نصف أبيض ونصف أسود مائل 45 درجة */
+        .color-btn.half {
+            background: linear-gradient(45deg, #ffffff 0%, #ffffff 50%, #1a1a1a 50%, #1a1a1a 100%) !important;
+        }
+
+        .color-btn.white {
+            background: linear-gradient(45deg, #ffffff, #f0f0f0) !important;
+        }
+
+        .color-btn.black {
+            background: linear-gradient(45deg, #1a1a1a, #333333) !important;
+        }
+
+        .color-btn::after {
+            content: attr(data-color);
+            position: absolute;
+            bottom: -5px;
+            right: 50%;
+            transform: translateX(50%);
+            font-size: 11px;
+            font-weight: bold;
+            color: #666;
+            background: rgba(255,255,255,0.9);
+            padding: 2px 6px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+            border-color: var(--primary-green);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .color-btn.selected {
+            border-color: var(--primary-green);
+            border-width: 4px;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* المقاسات */
+        .size-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .size-btn {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .size-btn:hover {
+            border-color: var(--primary-green);
+            color: var(--primary-green);
+            transform: scale(1.05);
+        }
+
+        .size-btn.selected {
+            background-color: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.4);
+        }
+
+        /* الأزرار */
+        .btn-custom-green {
+            background: linear-gradient(45deg, var(--primary-green), var(--dark-green));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            transition: all 0.3s;
+            width: 100%;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-custom-green:hover {
+            background: linear-gradient(45deg, var(--dark-green), var(--primary-green));
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .price-tag {
+            color: var(--primary-green);
+            font-weight: 800;
+            font-size: 2.5rem;
+            line-height: 1;
+        }
+        
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1.3rem;
+            margin-right: 15px;
+        }
+
+        /* وضعية تكبير الصورة */
+        .fullscreen {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .fullscreen img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            padding: 15px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 10000;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .price-tag { font-size: 2rem; }
+            .main-image-container { height: 350px; }
+            .color-selector { justify-content: flex-start !important; gap: 10px; }
+            .color-btn { width: 50px; height: 50px; }
+            .color-btn::after { font-size: 10px; }
+        }
+         /* نفس الـ CSS الأصلي بدون تغيير */
+        :root {
+            --primary-green: #000000;
+            --dark-green: #27ae60;
+            --light-bg: #f8f9fa;
+        }
+        /* ... باقي الـ CSS الأصلي ... */
+        
+        /* إضافة CSS للنموذج الجديد فقط */
+        .order-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .order-form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-order {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .btn-commande {
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            width: 100%;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-commande:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(46,204,113,0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- نافذة تكبير الصورة -->
+    <div id="fullscreenViewer" class="fullscreen">
+        <button class="back-btn" onclick="closeImage()">X</button>
+        <img id="fullscreenImg" src="">
+    </div>
+
+    <div class="container mt-5 mb-5">
+        <div class="row">
+            <!-- القسم الأيمن: الصور -->
+            <div class="col-lg-7 mb-4">
+                <!-- الصورة الرئيسية -->
+                <div class="main-image-container mb-3">
+                    <img id="mainImage" class="main-image" src="images/jersey17.jpg.jpeg" alt="صورة المنتج" onclick="openImage(this)">
+                </div>
+                
+                <!-- الصور المصغرة -->
+                <div class="thumbnail-container">
+                    <img src="images/jersey17.jpg.jpeg" class="thumbnail active" onclick="changeMainImage(this.src); openImage(this)">
+                    <img src="images/jersey18.jpg.jpeg" class="thumbnail" onclick="changeMainImage(this.src); openImage(this)">
+                    <img src="images/jersey19.jpg.jpeg" class="thumbnail" onclick="changeMainImage(this.src); openImage(this)">
+                    <img src="images/jersey20.jpg.jpeg" class="thumbnail active" onclick="changeMainImage(this.src); openImage(this)">
+                    <img src="images/jersey21.jpg.jpeg" class="thumbnail active" onclick="changeMainImage(this.src); openImage(this)">
+                    <img src="images/jersey22.jpg.jpeg" class="thumbnail active" onclick="changeMainImage(this.src); openImage(this)">
+                </div>
+            </div>
+
+            <!-- القسم الأيسر: تفاصيل المنتج -->
+            <div class="col-lg-5">
+                <span class="badge bg-success mb-3 fs-6">جديد</span>
+                <h2 class="fw-bold mb-4">Ensemble Hoodie & Pantalon</h2>
+                
+                <!-- التقييم والسعر -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="text-warning me-2">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <span class="text-muted">(4.5 تقييم)</span>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex align-items-baseline">
+                        <span class="price-tag">500 درهم</span>
+                        <span class="old-price">650 درهم</span>
+                    </div>
+                </div>
+
+                <!-- الوصف -->
+                <p class="text-muted mb-4">
+                    مصنوع من ثوب عازل للماء ، يتميز بلمسة نهائية فاخرة ومريحة للجسم. 
+                    مثالي للاستخدام اليومي أو المناسبات الرسمية.
+                </p>
+
+                <!-- المقاسات -->
+<div class="mb-4">
+    <h6 class="fw-bold mb-3">اختر المقاس:</h6>
+    <div class="size-selector">
+        <button class="size-btn" onclick="selectSize(this)">S</button>
+        <button class="size-btn selected" onclick="selectSize(this)">M</button>
+        <button class="size-btn" onclick="selectSize(this)">L</button>
+        <button class="size-btn" onclick="selectSize(this)">XL</button>
+        <button class="size-btn" onclick="selectSize(this)">XXL</button>
+    </div>
+</div>
+
+                <!-- ✅ الألوان مع زر نصف/نصف مائل -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">اختر اللون:</h6>
+                    <div class="color-selector">
+                        <!-- ✅ زر نصف أبيض ونصف أسود مائل (selected) -->
+                        <button class="color-btn half selected" 
+                                 
+                                onclick="selectColor(this, 'half')">
+                        </button>
+                        <!-- ✅ زر أسود -->
+                        <button class="color-btn black" 
+                                
+                                onclick="selectColor(this, 'black')">
+                        </button>
+                    </div>
+                </div>
+
+                 <!-- ضع هذا مكان الزر القديم -->
+<div class="text-center mb-4">
+    <button class="btn-commande position-relative overflow-hidden px-5 py-3" onclick="showOrderForm()">
+        <i class="fas fa-rocket me-2"></i>
+        <strong>comande ici</strong>
+        <div class="btn-glow"></div>
+        <div class="btn-pulse"></div>
+    </button>
+    <div class="btn-subtitle">
+        🚚 شحن مجاني للطلبات 
+    </div>
+                  <button class="btn btn-add-cart btn-sm rounded-pill px-4" onclick="addProduct4()">
+                  <i class="fas fa-cart-plus"></i>
+                </button>
+
+
+                <div class="d-flex justify-content-between text-muted small">
+                    <span><i class="fas fa-truck text-success me-1"></i> توصيل مجاني</span>
+                    <span><i class="fas fa-undo text-primary me-1"></i> استرجاع خلال 14 يوم</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script>
+// ==================== إعداداتك الشخصية ====================
+const MY_WHATSAPP = "212631857547"; // ← ضع رقمك هنا بالضبط كذا
+const PRODUCT_NAME = "Ensemble Hoodie & Pantalon";
+const PRICE = "500 درهم";
+
+// ==================== دالة الطلب الرئيسية ====================
+function submitOrder() {
+    // جمع البيانات من النموذج
+    const data = {
+        name: document.getElementById('customerName').value + ' ' + document.getElementById('familyName').value,
+        phone: document.getElementById('phone').value,
+        city: document.getElementById('city').value,
+        address: document.getElementById('address').value,
+        size: document.getElementById('size').value,
+        color: document.getElementById('color').value
+    };
+
+    // التحقق
+    if (!data.name || !data.phone || !data.size || !data.color) {
+        alert('⚠️ أملأ جميع الحقول أولاً!');
+        return;
+    }
+
+    // ✅ رسالة جميلة تصل لهاتفك
+    const message = `
+🎯 *طلب جديد من raja_store.ma*
+
+👤 ${data.name}
+📱 ${data.phone}
+🏠 ${data.city} - ${data.address}
+
+🧥 ${PRODUCT_NAME}
+📐 المقاس: ${data.size}
+🎨 اللون: ${data.color}
+💵 السعر: ${PRICE}
+
+🕐 ${new Date().toLocaleString('ar')}
+🆔 #${Math.floor(Math.random() * 10000)}
+
+✨ جاهز للشحن!
+    `.trim();
+
+    // 🚀 رابط WhatsApp المباشر لرقمك
+    const whatsappLink = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(message)}`;
+    
+    // 🎉 فتح WhatsApp تلقائياً
+    window.open(whatsappLink, '_blank');
+    
+    // ✅ تأكيد للعميل
+    alert('✅ تم إرسال الطلب لواتساب!\nستتواصل معك قريباً 📱');
+    
+    // 🧹 تنظيف النموذج
+    document.querySelector('.order-form').reset();
+    hideOrderForm();
+}
+
+// ==================== باقي الدوال ====================
+function showOrderForm() {
+    document.getElementById('orderModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function hideOrderForm() {
+    document.getElementById('orderModal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// الصور والألوان (ابقها)
+function openImage(img) {
+    document.getElementById('fullscreenImg').src = img.src;
+    document.getElementById('fullscreenViewer').style.display = 'flex';
+}
+
+function closeImage() {
+    document.getElementById('fullscreenViewer').style.display = 'none';
+}
+
+function selectSize(btn) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // إغلاق بالضغط خارج النموذج
+    document.getElementById('orderModal').onclick = (e) => {
+        if (e.target.id === 'orderModal') hideOrderForm();
+    };
+});
+function submitOrder() {
+    // جمع بيانات العميل
+    const data = {
+        name: document.getElementById('customerName').value.trim() + ' ' + document.getElementById('familyName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        size: document.getElementById('size').value,
+        color: document.getElementById('color').value
+    };
+
+    // التحقق من البيانات
+    if (!data.name || !data.phone || !data.size || !data.color) {
+        alert('⚠️ يرجى ملء جميع الحقول المطلوبة');
+        return;
+    }
+
+    // ✅ رسالة الطلب الجاهزة لك
+    const orderMessage = `🎯 *طلب جديد - raja_store.ma*
+
+👤 *العميل*: ${data.name}
+📱 *واتساب العميل*: ${data.phone}
+🏠 *المدينة*: ${data.city}
+📍 *العنوان*: ${data.address}
+
+🛍️ *المنتج*: Ensemble Hoodie & Pantalon
+📏 *المقاس*: ${data.size}
+🎨 *اللون*: ${data.color}
+💰 *السعر*: 500 درهم
+
+⏰ *التاريخ*: ${new Date().toLocaleString('ar-SA')}
+🆔 *رقم الطلب*: #${Date.now().toString().slice(-6)}
+
+✅ *جاهز للمعالجة*`;
+
+    // 🔥 نسخ الرسالة تلقائياً للحافظة
+    navigator.clipboard.writeText(orderMessage).then(() => {
+        // ✅ إشعار نجاح جميل
+        showSuccessMessage(data.name, data.size, data.color);
+        
+        // 🧹 تنظيف النموذج
+        document.querySelector('.order-form').reset();
+        hideOrderForm();
+        
+        // 💾 حفظ محلياً (اختياري)
+        saveOrder(data);
+    }).catch(() => {
+        // بديل للمتصفحات القديمة
+        alert('✅ انسخ هذه الرسالة:\n\n' + orderMessage + '\n\n📋 ثم افتح واتساب ولصق');
+    });
+}
+    // ✅ إشعار نجاح جميل
+function showSuccessMessage(name, size, color) {
+    const successMsg = `
+🎉 تم تسجيل طلبك بنجاح!
+
+👤 ${name}
+📏 ${size} | 🎨 ${color}
+
+✅ الرسالة **منسوخة تلقائياً** في الحافظة!
+📋 افتح واتساب → لصق → أرسل لنفسك
+📞 سنتصل بك قريباً
+    `;
+    
+    // إشعار جميل
+    const notification = document.createElement('div');
+    notification.innerHTML = `
+        <div style="
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white; padding: 20px 30px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 10000;
+            max-width: 90%; text-align: center; font-weight: bold;
+            animation: slideDown 0.5s ease;
+        ">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px;">
+                ✅ <span>${successMsg}</span>
+            </div>
+            <button onclick="this.parentElement.remove()" style="
+                position: absolute; top: 10px; right: 15px; 
+                background: none; border: none; color: white; 
+                font-size: 24px; cursor: pointer;
+            ">×</button>
+        </div>
+    `;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.remove(), 8000);
+}
+
+// 💾 حفظ الطلبات محلياً
+function saveOrder(data) {
+    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    orders.push({
+        ...data,
+        id: Date.now(),
+        date: new Date().toLocaleString('ar-SA'),
+        status: 'جديد'
+    });
+    localStorage.setItem('orders', JSON.stringify(orders));
+}
+
+// الإغلاق بالضغط خارج النموذج
+document.getElementById('orderModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'orderModal') hideOrderForm();
+});
+</script>
+</body>
+</html>
